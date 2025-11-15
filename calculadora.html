@@ -1,0 +1,1156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Venta Rápida</title>
+
+<!-- jsPDF library -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<style>
+    * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Arial, sans-serif;
+        margin: 0;
+        padding: 10px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        min-height: 100vh;
+        color: #333;
+    }
+
+    .container {
+        max-width: 500px;
+        margin: 0 auto;
+        padding-bottom: 20px;
+    }
+
+    .header {
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        text-align: center;
+    }
+
+    h1 {
+        margin: 0 0 10px 0;
+        font-size: 1.8rem;
+        color: #667eea;
+    }
+
+    .turno-selector {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .turno-btn {
+        flex: 1;
+        padding: 12px;
+        border: 2px solid #667eea;
+        background: white;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: bold;
+        color: #667eea;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .turno-btn.activo {
+        background: #667eea;
+        color: white;
+    }
+
+    .seccion {
+        background: white;
+        padding: 20px;
+        border-radius: 20px;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+    }
+
+    .input-group {
+        position: relative;
+        margin-bottom: 15px;
+    }
+
+    input[type="number"] {
+        width: 100%;
+        padding: 18px;
+        font-size: 1.3rem;
+        border: 2px solid #e0e0e0;
+        border-radius: 15px;
+        transition: all 0.3s;
+        font-weight: bold;
+    }
+
+    input[type="number"]:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .btn {
+        width: 100%;
+        padding: 18px;
+        font-size: 1.2rem;
+        border: none;
+        border-radius: 15px;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+    }
+
+    .btn-primary {
+        background: linear-gradient(135deg, #4caf50 0%, #45a049 100%);
+        color: white;
+    }
+
+    .btn-primary:active {
+        transform: scale(0.98);
+    }
+
+    .btn-danger {
+        background: linear-gradient(135deg, #f44336 0%, #d32f2f 100%);
+        color: white;
+        margin-top: 10px;
+    }
+
+    .productos-lista {
+        max-height: 300px;
+        overflow-y: auto;
+        margin-bottom: 15px;
+    }
+
+    .producto-item {
+        background: linear-gradient(135deg, #f5f5f5 0%, #e8e8e8 100%);
+        padding: 15px;
+        margin-bottom: 10px;
+        border-radius: 15px;
+        border-left: 5px solid #4caf50;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .producto-precio {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #4caf50;
+    }
+
+    .btn-eliminar {
+        background: #ff5252;
+        color: white;
+        border: none;
+        padding: 8px 15px;
+        border-radius: 10px;
+        font-size: 0.9rem;
+        font-weight: bold;
+        cursor: pointer;
+    }
+
+    .total-display {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        font-size: 1.8rem;
+        font-weight: bold;
+        margin-bottom: 15px;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .vuelto-display {
+        background: linear-gradient(135deg, #43a047 0%, #2e7d32 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 15px;
+        text-align: center;
+        font-size: 1.6rem;
+        font-weight: bold;
+        box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    }
+
+    .vuelto-display.negativo {
+        background: linear-gradient(135deg, #e53935 0%, #c62828 100%);
+        animation: shake 0.5s;
+    }
+
+    @keyframes shake {
+        0%, 100% { transform: translateX(0); }
+        25% { transform: translateX(-10px); }
+        75% { transform: translateX(10px); }
+    }
+
+    .alerta {
+        background: #ffebee;
+        color: #c62828;
+        padding: 15px;
+        border-radius: 10px;
+        margin-top: 10px;
+        border-left: 4px solid #c62828;
+        font-weight: bold;
+        display: none;
+        animation: slideIn 0.3s;
+    }
+
+    @keyframes slideIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .metodo-pago {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .metodo-btn {
+        flex: 1;
+        padding: 15px;
+        border: 2px solid #e0e0e0;
+        background: white;
+        border-radius: 10px;
+        font-size: 1rem;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.3s;
+    }
+
+    .metodo-btn.activo {
+        background: #5a0ea1;
+        color: white;
+        border-color: #5a0ea1;
+    }
+
+    .btn-descarga {
+        display: flex;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .btn-descarga button {
+        flex: 1;
+    }
+
+    .stats {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 15px;
+    }
+
+    .stat-item {
+        background: #f5f5f5;
+        padding: 12px;
+        border-radius: 10px;
+        text-align: center;
+    }
+
+    .stat-label {
+        font-size: 0.9rem;
+        color: #666;
+    }
+
+    .stat-value {
+        font-size: 1.3rem;
+        font-weight: bold;
+        color: #667eea;
+        margin-top: 5px;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 30px;
+        color: #999;
+    }
+
+    .btn-finalizar {
+        background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+        color: white;
+        margin-top: 10px;
+    }
+
+    .sugerencias {
+        background: #e8f5e9;
+        border: 2px solid #4caf50;
+        border-radius: 15px;
+        padding: 15px;
+        margin-top: 15px;
+    }
+
+    .sugerencias-header {
+        font-weight: bold;
+        color: #2e7d32;
+        margin-bottom: 10px;
+        font-size: 1.1rem;
+    }
+
+    .sugerencias-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+        margin-top: 10px;
+    }
+
+    .sugerencia-item {
+        background: white;
+        border: 2px solid #4caf50;
+        border-radius: 10px;
+        padding: 12px;
+        cursor: pointer;
+        transition: all 0.3s;
+        text-align: center;
+    }
+
+    .sugerencia-item:active {
+        transform: scale(0.95);
+        background: #4caf50;
+        color: white;
+    }
+
+    .sugerencia-monto {
+        font-size: 1.2rem;
+        font-weight: bold;
+        color: #2e7d32;
+    }
+
+    .sugerencia-item:active .sugerencia-monto {
+        color: white;
+    }
+
+    .sugerencia-desc {
+        font-size: 0.85rem;
+        color: #666;
+        margin-top: 3px;
+    }
+
+    .sugerencia-item:active .sugerencia-desc {
+        color: white;
+    }
+
+    .resumen-pago {
+        background: #f5f5f5;
+        border-radius: 10px;
+        padding: 12px;
+        margin-top: 15px;
+        display: none;
+    }
+
+    .resumen-linea {
+        display: flex;
+        justify-content: space-between;
+        padding: 5px 0;
+        font-size: 1rem;
+    }
+
+    .resumen-linea strong {
+        color: #667eea;
+    }
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <div class="header">
+        <h1>💰 Venta Rápida</h1>
+        <div class="turno-selector">
+            <button class="turno-btn activo" onclick="cambiarTurno('mañana')">🌅 Mañana</button>
+            <button class="turno-btn" onclick="cambiarTurno('tarde')">🌆 Tarde</button>
+        </div>
+    </div>
+
+    <!-- Agregar Producto -->
+    <div class="seccion">
+        <div class="input-group">
+            <input type="number" id="precio" placeholder="S/ 0.00" step="0.01" inputmode="decimal">
+        </div>
+        <button class="btn btn-primary" onclick="agregarProducto()">➕ Agregar Producto</button>
+    </div>
+
+    <!-- Lista de Productos -->
+    <div class="seccion">
+        <h3 style="margin-top: 0;">📦 Productos</h3>
+        <div class="productos-lista" id="listaProductos">
+            <div class="empty-state">No hay productos agregados</div>
+        </div>
+
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">Productos</div>
+                <div class="stat-value" id="cantProductos">0</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Ventas</div>
+                <div class="stat-value" id="cantVentas">0</div>
+            </div>
+        </div>
+
+        <div class="total-display">
+            TOTAL: S/ <span id="total">0.00</span>
+        </div>
+    </div>
+
+    <!-- Pago -->
+    <div class="seccion">
+        <h3 style="margin-top: 0;">💳 Pago del Cliente</h3>
+        
+        <div class="metodo-pago">
+            <button class="metodo-btn activo" onclick="cambiarMetodo('efectivo')">💵 Efectivo</button>
+            <button class="metodo-btn" onclick="cambiarMetodo('yape')">📱 Yape</button>
+            <button class="metodo-btn" onclick="cambiarMetodo('mixto')">🔀 Mixto</button>
+        </div>
+
+        <div id="pagoEfectivo" style="margin-top: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #666;">💵 Efectivo</label>
+            <div class="input-group">
+                <input type="number" id="montoEfectivo" placeholder="S/ 0.00" step="0.01" inputmode="decimal" oninput="calcularVuelto()">
+            </div>
+        </div>
+
+        <div id="pagoYape" style="display: none; margin-top: 15px;">
+            <label style="display: block; margin-bottom: 5px; font-weight: bold; color: #666;">📱 Yape</label>
+            <div class="input-group">
+                <input type="number" id="montoYape" placeholder="S/ 0.00" step="0.01" inputmode="decimal" oninput="calcularVuelto()">
+            </div>
+        </div>
+
+        <div id="sugerencias" class="sugerencias" style="display: none;"></div>
+
+        <div id="alerta" class="alerta"></div>
+    </div>
+
+    <!-- Vuelto -->
+    <div class="seccion">
+        <div id="resumenPago" class="resumen-pago"></div>
+        
+        <div class="vuelto-display" id="vueltoDisplay">
+            VUELTO: S/ <span id="vuelto">0.00</span>
+        </div>
+        <button class="btn btn-finalizar" onclick="finalizarVenta()">✅ Finalizar Venta</button>
+        <button class="btn btn-danger" onclick="limpiarVenta()">🗑️ Limpiar</button>
+    </div>
+
+    <!-- Resumen del Día -->
+    <div class="seccion">
+        <h3 style="margin-top: 0;">📊 Resumen del Día</h3>
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-label">Turno Mañana</div>
+                <div class="stat-value">S/ <span id="totalManana">0.00</span></div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Turno Tarde</div>
+                <div class="stat-value">S/ <span id="totalTarde">0.00</span></div>
+            </div>
+        </div>
+        <div class="stat-item" style="margin-top: 10px;">
+            <div class="stat-label">Total del Día</div>
+            <div class="stat-value" style="font-size: 1.5rem;">S/ <span id="totalDia">0.00</span></div>
+        </div>
+        <div class="btn-descarga">
+            <button class="btn btn-primary" onclick="descargarReportePDF()">📄 Descargar PDF</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let productos = [];
+    let ventas = [];
+    let turnoActual = 'mañana';
+    let metodoPago = 'efectivo';
+    let ventasManana = [];
+    let ventasTarde = [];
+
+    function cambiarTurno(turno) {
+        turnoActual = turno;
+        document.querySelectorAll('.turno-btn').forEach(btn => {
+            btn.classList.remove('activo');
+        });
+        event.target.classList.add('activo');
+    }
+
+    function cambiarMetodo(metodo) {
+        metodoPago = metodo;
+        document.querySelectorAll('.metodo-btn').forEach(btn => {
+            btn.classList.remove('activo');
+        });
+        event.target.classList.add('activo');
+
+        const pagoEfectivo = document.getElementById('pagoEfectivo');
+        const pagoYape = document.getElementById('pagoYape');
+
+        if (metodo === 'efectivo') {
+            pagoEfectivo.style.display = 'block';
+            pagoYape.style.display = 'none';
+            document.getElementById('montoYape').value = '';
+        } else if (metodo === 'yape') {
+            pagoEfectivo.style.display = 'none';
+            pagoYape.style.display = 'block';
+            document.getElementById('montoEfectivo').value = '';
+        } else if (metodo === 'mixto') {
+            pagoEfectivo.style.display = 'block';
+            pagoYape.style.display = 'block';
+        }
+
+        calcularVuelto();
+    }
+
+    function agregarProducto() {
+        const precioInput = document.getElementById("precio");
+        const precio = parseFloat(precioInput.value);
+
+        if (isNaN(precio) || precio <= 0) {
+            mostrarAlerta("⚠️ Ingrese un precio válido");
+            return;
+        }
+
+        productos.push(precio);
+        precioInput.value = "";
+        precioInput.focus();
+        mostrarProductos();
+        actualizarTotal();
+    }
+
+    function eliminarProducto(index) {
+        productos.splice(index, 1);
+        mostrarProductos();
+        actualizarTotal();
+    }
+
+    function mostrarProductos() {
+        const lista = document.getElementById("listaProductos");
+        
+        if (productos.length === 0) {
+            lista.innerHTML = '<div class="empty-state">No hay productos agregados</div>';
+            return;
+        }
+
+        lista.innerHTML = "";
+        productos.forEach((p, index) => {
+            lista.innerHTML += `
+                <div class="producto-item">
+                    <div>
+                        <strong>Producto ${index + 1}</strong>
+                        <div class="producto-precio">S/ ${p.toFixed(2)}</div>
+                    </div>
+                    <button class="btn-eliminar" onclick="eliminarProducto(${index})">❌</button>
+                </div>
+            `;
+        });
+
+        document.getElementById("cantProductos").innerText = productos.length;
+    }
+
+    function actualizarTotal() {
+        const total = productos.reduce((acc, val) => acc + val, 0);
+        document.getElementById("total").innerText = total.toFixed(2);
+        calcularVuelto();
+    }
+
+    function calcularVuelto() {
+        const total = parseFloat(document.getElementById("total").innerText);
+        const montoEfectivo = parseFloat(document.getElementById("montoEfectivo").value) || 0;
+        const montoYape = parseFloat(document.getElementById("montoYape").value) || 0;
+        const pagoTotal = montoEfectivo + montoYape;
+        
+        const vueltoDisplay = document.getElementById("vueltoDisplay");
+        const alerta = document.getElementById("alerta");
+        const resumenPago = document.getElementById("resumenPago");
+
+        let vuelto = pagoTotal - total;
+        
+        // Mostrar resumen de pago si es mixto
+        if (metodoPago === 'mixto' && (montoEfectivo > 0 || montoYape > 0)) {
+            resumenPago.style.display = 'block';
+            resumenPago.innerHTML = `
+                <div class="resumen-linea">
+                    <span>💵 Efectivo:</span>
+                    <strong>S/ ${montoEfectivo.toFixed(2)}</strong>
+                </div>
+                <div class="resumen-linea">
+                    <span>📱 Yape:</span>
+                    <strong>S/ ${montoYape.toFixed(2)}</strong>
+                </div>
+                <div class="resumen-linea" style="border-top: 2px solid #ddd; margin-top: 5px; padding-top: 8px;">
+                    <span><strong>Total Pagado:</strong></span>
+                    <strong style="font-size: 1.2rem;">S/ ${pagoTotal.toFixed(2)}</strong>
+                </div>
+            `;
+        } else {
+            resumenPago.style.display = 'none';
+        }
+        
+        if (total === 0) {
+            vuelto = 0;
+            vueltoDisplay.classList.remove('negativo');
+            alerta.style.display = 'none';
+            ocultarSugerencias();
+        } else if (pagoTotal === 0) {
+            vuelto = 0;
+            vueltoDisplay.classList.remove('negativo');
+            alerta.style.display = 'none';
+            ocultarSugerencias();
+        } else if (vuelto < 0) {
+            vueltoDisplay.classList.add('negativo');
+            mostrarAlerta(`❌ FALTA: S/ ${Math.abs(vuelto).toFixed(2)} - El cliente debe pagar más`);
+            ocultarSugerencias();
+        } else if (vuelto === 0) {
+            vueltoDisplay.classList.remove('negativo');
+            alerta.style.display = 'none';
+            ocultarSugerencias();
+        } else {
+            vueltoDisplay.classList.remove('negativo');
+            alerta.style.display = 'none';
+            
+            // Mostrar sugerencias solo si hay vuelto mayor a 0 y menor a 5, y se está pagando con efectivo
+            if (vuelto > 0 && vuelto < 5 && (metodoPago === 'efectivo' || metodoPago === 'mixto')) {
+                mostrarSugerencias(total, montoEfectivo, montoYape);
+            } else {
+                ocultarSugerencias();
+            }
+        }
+
+        document.getElementById("vuelto").innerText = vuelto.toFixed(2);
+    }
+
+    function mostrarSugerencias(total, efectivoActual, yapeActual) {
+        const sugerenciasDiv = document.getElementById('sugerencias');
+        const pagoTotal = efectivoActual + yapeActual;
+        const vueltoActual = pagoTotal - total;
+        
+        // Generar sugerencias inteligentes
+        const sugerencias = [];
+        
+        // Calcular sugerencias basadas en redondeo
+        const montosRedondos = [0.50, 1.00, 2.00, 5.00];
+        
+        montosRedondos.forEach(vueltoDeseado => {
+            // Cuánto efectivo adicional se necesita para dar ese vuelto exacto
+            const adicionalNecesario = vueltoDeseado - vueltoActual;
+            
+            if (adicionalNecesario > 0 && adicionalNecesario <= 5) {
+                const nuevoEfectivo = efectivoActual + adicionalNecesario;
+                sugerencias.push({
+                    adicional: adicionalNecesario,
+                    vuelto: vueltoDeseado,
+                    efectivoTotal: nuevoEfectivo
+                });
+            }
+        });
+
+        // También agregar opciones de redondeo hacia arriba
+        const digitosDecimales = Math.round((vueltoActual % 1) * 100);
+        
+        if (digitosDecimales > 0) {
+            // Redondear a 0.50 más cercano
+            const hastaProximoMedioPeso = (50 - (digitosDecimales % 50)) / 100;
+            if (hastaProximoMedioPeso > 0 && hastaProximoMedioPeso <= 0.50) {
+                const nuevoVuelto = vueltoActual + hastaProximoMedioPeso;
+                const nuevoEfectivo = efectivoActual + hastaProximoMedioPeso;
+                sugerencias.push({
+                    adicional: hastaProximoMedioPeso,
+                    vuelto: nuevoVuelto,
+                    efectivoTotal: nuevoEfectivo
+                });
+            }
+
+            // Redondear a sol completo
+            const hastaProximoSol = (100 - digitosDecimales) / 100;
+            if (hastaProximoSol > 0 && hastaProximoSol <= 1) {
+                const nuevoVuelto = Math.ceil(vueltoActual);
+                const nuevoEfectivo = efectivoActual + hastaProximoSol;
+                sugerencias.push({
+                    adicional: hastaProximoSol,
+                    vuelto: nuevoVuelto,
+                    efectivoTotal: nuevoEfectivo
+                });
+            }
+        }
+
+        // Eliminar duplicados y ordenar
+        const sugerenciasUnicas = [];
+        const vistosSet = new Set();
+        
+        sugerencias.forEach(sug => {
+            const key = sug.vuelto.toFixed(2);
+            if (!vistosSet.has(key)) {
+                vistosSet.add(key);
+                sugerenciasUnicas.push(sug);
+            }
+        });
+        
+        sugerenciasUnicas.sort((a, b) => a.adicional - b.adicional);
+        const topSugerencias = sugerenciasUnicas.slice(0, 4);
+
+        if (topSugerencias.length > 0) {
+            sugerenciasDiv.style.display = 'block';
+            sugerenciasDiv.innerHTML = `
+                <div class="sugerencias-header">💡 Pide más dinero para dar vuelto exacto:</div>
+                <div class="sugerencias-grid">
+                    ${topSugerencias.map(sug => `
+                        <div class="sugerencia-item" onclick="aplicarSugerencia(${sug.efectivoTotal}, ${yapeActual})">
+                            <div class="sugerencia-monto">+ S/ ${sug.adicional.toFixed(2)}</div>
+                            <div class="sugerencia-desc">Vuelto: S/ ${sug.vuelto.toFixed(2)}</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+        } else {
+            ocultarSugerencias();
+        }
+    }
+
+    function aplicarSugerencia(montoSugeridoEfectivo, montoYape) {
+        document.getElementById('montoEfectivo').value = montoSugeridoEfectivo.toFixed(2);
+        if (metodoPago === 'mixto') {
+            document.getElementById('montoYape').value = montoYape.toFixed(2);
+        }
+        calcularVuelto();
+    }
+
+    function ocultarSugerencias() {
+        const sugerenciasDiv = document.getElementById('sugerencias');
+        sugerenciasDiv.style.display = 'none';
+    }
+
+    function mostrarAlerta(mensaje) {
+        const alerta = document.getElementById("alerta");
+        alerta.innerText = mensaje;
+        alerta.style.display = 'block';
+    }
+
+    function finalizarVenta() {
+        const total = parseFloat(document.getElementById("total").innerText);
+        const montoEfectivo = parseFloat(document.getElementById("montoEfectivo").value) || 0;
+        const montoYape = parseFloat(document.getElementById("montoYape").value) || 0;
+        const pagoTotal = montoEfectivo + montoYape;
+        const vuelto = parseFloat(document.getElementById("vuelto").innerText);
+
+        if (productos.length === 0) {
+            mostrarAlerta("⚠️ No hay productos para vender");
+            return;
+        }
+
+        if (pagoTotal < total) {
+            mostrarAlerta("❌ El pago es insuficiente. No se puede completar la venta.");
+            return;
+        }
+
+        const venta = {
+            fecha: new Date().toLocaleString('es-PE'),
+            turno: turnoActual,
+            productos: [...productos],
+            total: total,
+            efectivo: montoEfectivo,
+            yape: montoYape,
+            pagoTotal: pagoTotal,
+            vuelto: vuelto,
+            metodo: metodoPago
+        };
+
+        if (turnoActual === 'mañana') {
+            ventasManana.push(venta);
+        } else {
+            ventasTarde.push(venta);
+        }
+
+        ventas.push(venta);
+        
+        // Limpiar
+        productos = [];
+        document.getElementById("montoEfectivo").value = "";
+        document.getElementById("montoYape").value = "";
+        mostrarProductos();
+        actualizarTotal();
+        actualizarResumen();
+        
+        mostrarAlerta("✅ Venta registrada exitosamente");
+        setTimeout(() => {
+            document.getElementById("alerta").style.display = 'none';
+        }, 2000);
+    }
+
+    function limpiarVenta() {
+        productos = [];
+        document.getElementById("precio").value = "";
+        document.getElementById("montoEfectivo").value = "";
+        document.getElementById("montoYape").value = "";
+        mostrarProductos();
+        actualizarTotal();
+        document.getElementById("alerta").style.display = 'none';
+        ocultarSugerencias();
+    }
+
+    function actualizarResumen() {
+        const totalManana = ventasManana.reduce((acc, v) => acc + v.total, 0);
+        const totalTarde = ventasTarde.reduce((acc, v) => acc + v.total, 0);
+        
+        document.getElementById("totalManana").innerText = totalManana.toFixed(2);
+        document.getElementById("totalTarde").innerText = totalTarde.toFixed(2);
+        document.getElementById("totalDia").innerText = (totalManana + totalTarde).toFixed(2);
+        document.getElementById("cantVentas").innerText = ventas.length;
+    }
+
+    function descargarReportePDF() {
+        if (ventas.length === 0) {
+            mostrarAlerta("⚠️ No hay ventas para descargar");
+            return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        const fechaActual = new Date();
+        const fechaStr = fechaActual.toLocaleDateString('es-PE', { 
+            weekday: 'long', 
+            year: 'numeric', 
+            month: 'long', 
+            day: 'numeric' 
+        });
+        const horaStr = fechaActual.toLocaleTimeString('es-PE');
+
+        // Configuración de colores
+        const colorPrimario = [102, 126, 234];
+        const colorSecundario = [76, 175, 80];
+        const colorGris = [100, 100, 100];
+
+        let y = 20;
+
+        // Título principal
+        doc.setFillColor(...colorPrimario);
+        doc.rect(0, 0, 210, 35, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(24);
+        doc.setFont(undefined, 'bold');
+        doc.text('REPORTE DE VENTAS', 105, 20, { align: 'center' });
+        doc.setFontSize(12);
+        doc.setFont(undefined, 'normal');
+        doc.text(fechaStr, 105, 28, { align: 'center' });
+
+        y = 45;
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(10);
+        doc.text(`Generado: ${horaStr}`, 15, y);
+        
+        y += 10;
+
+        // Función para dibujar una sección
+        function dibujarSeccion(titulo, ventas, yInicial) {
+            let yActual = yInicial;
+            
+            // Título de la sección
+            doc.setFillColor(...colorSecundario);
+            doc.rect(15, yActual, 180, 10, 'F');
+            doc.setTextColor(255, 255, 255);
+            doc.setFontSize(14);
+            doc.setFont(undefined, 'bold');
+            doc.text(titulo, 20, yActual + 7);
+            
+            yActual += 15;
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'normal');
+            doc.setFontSize(10);
+
+            if (ventas.length === 0) {
+                doc.setTextColor(...colorGris);
+                doc.text('No hay ventas registradas en este turno', 20, yActual);
+                yActual += 10;
+                return yActual;
+            }
+
+            let totalEfectivo = 0;
+            let totalYape = 0;
+
+            ventas.forEach((venta, index) => {
+                // Verificar si necesitamos nueva página
+                if (yActual > 250) {
+                    doc.addPage();
+                    yActual = 20;
+                }
+
+                // Encabezado de venta
+                doc.setFillColor(245, 245, 245);
+                doc.rect(15, yActual, 180, 8, 'F');
+                doc.setFont(undefined, 'bold');
+                doc.text(`Venta #${index + 1}`, 20, yActual + 6);
+                doc.setFont(undefined, 'normal');
+                doc.setFontSize(9);
+                doc.text(venta.fecha, 140, yActual + 6);
+                
+                yActual += 12;
+                doc.setFontSize(10);
+
+                // Detalles de la venta
+                doc.text(`Productos: ${venta.productos.length}`, 25, yActual);
+                yActual += 6;
+                
+                doc.text(`Método de pago: ${venta.metodo.toUpperCase()}`, 25, yActual);
+                yActual += 6;
+
+                if (venta.metodo === 'mixto') {
+                    doc.text(`   • Efectivo: S/ ${venta.efectivo.toFixed(2)}`, 30, yActual);
+                    yActual += 5;
+                    doc.text(`   • Yape: S/ ${venta.yape.toFixed(2)}`, 30, yActual);
+                    yActual += 6;
+                } else if (venta.metodo === 'efectivo') {
+                    doc.text(`Efectivo: S/ ${venta.efectivo.toFixed(2)}`, 25, yActual);
+                    yActual += 6;
+                } else {
+                    doc.text(`Yape: S/ ${venta.yape.toFixed(2)}`, 25, yActual);
+                    yActual += 6;
+                }
+
+                doc.setFont(undefined, 'bold');
+                doc.text(`Total: S/ ${venta.total.toFixed(2)}`, 25, yActual);
+                doc.setFont(undefined, 'normal');
+                doc.text(`Vuelto: S/ ${venta.vuelto.toFixed(2)}`, 100, yActual);
+                
+                yActual += 10;
+
+                totalEfectivo += venta.efectivo;
+                totalYape += venta.yape;
+            });
+
+            // Total del turno
+            if (yActual > 240) {
+                doc.addPage();
+                yActual = 20;
+            }
+
+            doc.setDrawColor(...colorSecundario);
+            doc.setLineWidth(0.5);
+            doc.line(15, yActual, 195, yActual);
+            yActual += 8;
+
+            doc.setFont(undefined, 'bold');
+            doc.setFontSize(11);
+            doc.text('TOTAL DEL TURNO:', 20, yActual);
+            doc.setFontSize(14);
+            doc.setTextColor(...colorSecundario);
+            doc.text(`S/ ${ventas.reduce((acc, v) => acc + v.total, 0).toFixed(2)}`, 150, yActual);
+            
+            yActual += 8;
+            doc.setFontSize(10);
+            doc.setTextColor(0, 0, 0);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Efectivo: S/ ${totalEfectivo.toFixed(2)}`, 25, yActual);
+            doc.text(`Yape: S/ ${totalYape.toFixed(2)}`, 100, yActual);
+            
+            yActual += 15;
+
+            return yActual;
+        }
+
+        // Dibujar turno mañana
+        y = dibujarSeccion('🌅 TURNO MAÑANA', ventasManana, y);
+
+        // Verificar espacio para turno tarde
+        if (y > 200) {
+            doc.addPage();
+            y = 20;
+        }
+
+        // Dibujar turno tarde
+        y = dibujarSeccion('🌆 TURNO TARDE', ventasTarde, y);
+
+        // Resumen final
+        if (y > 220) {
+            doc.addPage();
+            y = 20;
+        }
+
+        y += 5;
+        doc.setFillColor(...colorPrimario);
+        doc.rect(15, y, 180, 12, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont(undefined, 'bold');
+        doc.text('RESUMEN DEL DÍA', 105, y + 8, { align: 'center' });
+
+        y += 20;
+        doc.setTextColor(0, 0, 0);
+        doc.setFontSize(11);
+        doc.setFont(undefined, 'normal');
+
+        const totalManana = ventasManana.reduce((acc, v) => acc + v.total, 0);
+        const totalTarde = ventasTarde.reduce((acc, v) => acc + v.total, 0);
+        const totalDia = totalManana + totalTarde;
+        const totalEfectivoDia = ventasManana.reduce((acc, v) => acc + v.efectivo, 0) + 
+                                  ventasTarde.reduce((acc, v) => acc + v.efectivo, 0);
+        const totalYapeDia = ventasManana.reduce((acc, v) => acc + v.yape, 0) + 
+                             ventasTarde.reduce((acc, v) => acc + v.yape, 0);
+
+        // Tabla de resumen
+        const datosResumen = [
+            ['Total de Ventas:', ventas.length.toString()],
+            ['Total Turno Mañana:', `S/ ${totalManana.toFixed(2)}`],
+            ['Total Turno Tarde:', `S/ ${totalTarde.toFixed(2)}`],
+            ['', ''],
+            ['TOTAL EFECTIVO:', `S/ ${totalEfectivoDia.toFixed(2)}`],
+            ['TOTAL YAPE:', `S/ ${totalYapeDia.toFixed(2)}`],
+        ];
+
+        datosResumen.forEach((fila, index) => {
+            if (fila[0] === '') {
+                doc.setDrawColor(...colorGris);
+                doc.setLineWidth(0.3);
+                doc.line(20, y - 2, 190, y - 2);
+            } else {
+                doc.setFont(undefined, 'normal');
+                doc.text(fila[0], 25, y);
+                doc.setFont(undefined, 'bold');
+                doc.text(fila[1], 150, y);
+            }
+            y += 8;
+        });
+
+        y += 5;
+        // Total del día destacado
+        doc.setFillColor(76, 175, 80);
+        doc.rect(15, y, 180, 15, 'F');
+        doc.setTextColor(255, 255, 255);
+        doc.setFontSize(16);
+        doc.setFont(undefined, 'bold');
+        doc.text('TOTAL DEL DÍA:', 25, y + 10);
+        doc.setFontSize(18);
+        doc.text(`S/ ${totalDia.toFixed(2)}`, 150, y + 10);
+
+        // Pie de página
+        const totalPages = doc.internal.getNumberOfPages();
+        for (let i = 1; i <= totalPages; i++) {
+            doc.setPage(i);
+            doc.setFontSize(8);
+            doc.setTextColor(...colorGris);
+            doc.setFont(undefined, 'normal');
+            doc.text(`Página ${i} de ${totalPages}`, 105, 290, { align: 'center' });
+            doc.text('Sistema de Venta Rápida', 15, 290);
+        }
+
+        // Guardar PDF
+        const nombreArchivo = `reporte_ventas_${fechaActual.toLocaleDateString('es-PE').replace(/\//g, '-')}.pdf`;
+        doc.save(nombreArchivo);
+
+        mostrarAlerta("✅ Reporte PDF descargado exitosamente");
+        setTimeout(() => {
+            document.getElementById("alerta").style.display = 'none';
+        }, 2000);
+    }
+
+    function descargarReporte() {
+        if (ventas.length === 0) {
+            mostrarAlerta("⚠️ No hay ventas para descargar");
+            return;
+        }
+
+        let reporte = "REPORTE DE VENTAS DEL DÍA\n";
+        reporte += "====================================\n";
+        reporte += `Fecha: ${new Date().toLocaleDateString('es-PE')}\n\n`;
+
+        // Turno Mañana
+        reporte += "TURNO MAÑANA\n";
+        reporte += "------------\n";
+        ventasManana.forEach((v, i) => {
+            reporte += `Venta ${i + 1}:\n`;
+            reporte += `  Hora: ${v.fecha}\n`;
+            reporte += `  Productos: ${v.productos.length}\n`;
+            reporte += `  Total: S/ ${v.total.toFixed(2)}\n`;
+            reporte += `  Método: ${v.metodo}\n`;
+            if (v.metodo === 'mixto') {
+                reporte += `    - Efectivo: S/ ${v.efectivo.toFixed(2)}\n`;
+                reporte += `    - Yape: S/ ${v.yape.toFixed(2)}\n`;
+            } else if (v.metodo === 'efectivo') {
+                reporte += `  Efectivo: S/ ${v.efectivo.toFixed(2)}\n`;
+            } else {
+                reporte += `  Yape: S/ ${v.yape.toFixed(2)}\n`;
+            }
+            reporte += `  Vuelto: S/ ${v.vuelto.toFixed(2)}\n\n`;
+        });
+        const totalEfectivoManana = ventasManana.reduce((acc, v) => acc + v.efectivo, 0);
+        const totalYapeManana = ventasManana.reduce((acc, v) => acc + v.yape, 0);
+        reporte += `TOTAL MAÑANA: S/ ${ventasManana.reduce((acc, v) => acc + v.total, 0).toFixed(2)}\n`;
+        reporte += `  - Efectivo: S/ ${totalEfectivoManana.toFixed(2)}\n`;
+        reporte += `  - Yape: S/ ${totalYapeManana.toFixed(2)}\n\n`;
+
+        // Turno Tarde
+        reporte += "TURNO TARDE\n";
+        reporte += "------------\n";
+        ventasTarde.forEach((v, i) => {
+            reporte += `Venta ${i + 1}:\n`;
+            reporte += `  Hora: ${v.fecha}\n`;
+            reporte += `  Productos: ${v.productos.length}\n`;
+            reporte += `  Total: S/ ${v.total.toFixed(2)}\n`;
+            reporte += `  Método: ${v.metodo}\n`;
+            if (v.metodo === 'mixto') {
+                reporte += `    - Efectivo: S/ ${v.efectivo.toFixed(2)}\n`;
+                reporte += `    - Yape: S/ ${v.yape.toFixed(2)}\n`;
+            } else if (v.metodo === 'efectivo') {
+                reporte += `  Efectivo: S/ ${v.efectivo.toFixed(2)}\n`;
+            } else {
+                reporte += `  Yape: S/ ${v.yape.toFixed(2)}\n`;
+            }
+            reporte += `  Vuelto: S/ ${v.vuelto.toFixed(2)}\n\n`;
+        });
+        const totalEfectivoTarde = ventasTarde.reduce((acc, v) => acc + v.efectivo, 0);
+        const totalYapeTarde = ventasTarde.reduce((acc, v) => acc + v.yape, 0);
+        reporte += `TOTAL TARDE: S/ ${ventasTarde.reduce((acc, v) => acc + v.total, 0).toFixed(2)}\n`;
+        reporte += `  - Efectivo: S/ ${totalEfectivoTarde.toFixed(2)}\n`;
+        reporte += `  - Yape: S/ ${totalYapeTarde.toFixed(2)}\n\n`;
+
+        // Resumen
+        reporte += "====================================\n";
+        reporte += "RESUMEN DEL DÍA\n";
+        reporte += "====================================\n";
+        reporte += `Total Ventas: ${ventas.length}\n`;
+        reporte += `Total Mañana: S/ ${ventasManana.reduce((acc, v) => acc + v.total, 0).toFixed(2)}\n`;
+        reporte += `Total Tarde: S/ ${ventasTarde.reduce((acc, v) => acc + v.total, 0).toFixed(2)}\n`;
+        reporte += `TOTAL DEL DÍA: S/ ${ventas.reduce((acc, v) => acc + v.total, 0).toFixed(2)}\n\n`;
+        reporte += `DESGLOSE POR MÉTODO DE PAGO:\n`;
+        reporte += `  Total Efectivo: S/ ${(totalEfectivoManana + totalEfectivoTarde).toFixed(2)}\n`;
+        reporte += `  Total Yape: S/ ${(totalYapeManana + totalYapeTarde).toFixed(2)}\n`;
+
+        // Descargar
+        const blob = new Blob([reporte], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `reporte_ventas_${new Date().toLocaleDateString('es-PE').replace(/\//g, '-')}.txt`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+
+        mostrarAlerta("✅ Reporte descargado exitosamente");
+        setTimeout(() => {
+            document.getElementById("alerta").style.display = 'none';
+        }, 2000);
+    }
+
+    // Permitir agregar con Enter
+    document.getElementById("precio").addEventListener("keypress", function(e) {
+        if (e.key === "Enter") {
+            agregarProducto();
+        }
+    });
+</script>
+
+</body>
+</html>
